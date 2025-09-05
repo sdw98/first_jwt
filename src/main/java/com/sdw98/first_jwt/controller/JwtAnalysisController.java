@@ -57,4 +57,40 @@ public class JwtAnalysisController {
         Map<String, Object> analysis = jwtService.manualTokenAnalysis(token);
         return ResponseEntity.ok(analysis);
     }
+
+    @GetMapping("/sample")
+    public ResponseEntity<JwtGenerateResponse> generateSampleToken() {
+        JwtGenerateRequest request = new JwtGenerateRequest(
+                "user123",
+                "john.doe",
+                "john@sdw98.com",
+                new String[]{"USER", "ADMIN"}
+        );
+
+        JwtGenerateResponse response = jwtService.generateToken(request);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/structure-info")
+    public ResponseEntity<Map<String, Object>> getJwtStructureInfo() {
+        Map<String, Object> info = Map.of(
+                "format", "Header.Payload.Signature",
+                "header", Map.of(
+                        "description", "토큰 메타데이터",
+                        "contains", new String[]{"alg", "typ"}
+                ),
+                "payload", Map.of(
+                        "description", "실제 사용자 데이터",
+                        "standard_claims", new String[]{"sub", "iat", "exp", "iss", "aud"},
+                        "custom_claims", "사용자 정의 데이터"
+                ),
+                "signature", Map.of(
+                        "description", "변조 방지 서명",
+                        "algorithm", "HMAC-SHA256",
+                        "formula", "HMACSHA256(base64UrlEncode(header) + '.' + base64UrlEncode(payload), secret)"
+                )
+        );
+
+        return ResponseEntity.ok(info);
+    }
 }
